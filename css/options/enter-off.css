@@ -1,3 +1,3 @@
-/* Game page entrance: Off — js/dusk.js reads --gd-enter-style and leaves the page unmarked,
-   so opening a game shows everything at once. */
+/* Game page entrance: Off — js/dusk.js reads --gd-enter-style and leaves the page unmarked
+   in the library and the store, so opening a game shows everything at once. */
 :root { --gd-enter-style: off; }

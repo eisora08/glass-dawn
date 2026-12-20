@@ -161,6 +161,9 @@
   // «Background transition» (css/options/bg-zoom.css, bg-drift.css): Crossfade leaves the layer
   // without a style class and only fades the old picture; Zoom and Drift also settle the new one
   const bgStyle = () => getComputedStyle(root).getPropertyValue('--gd-bg-style').trim();
+  // «Game page entrance» (css/options/enter-dynamic.css, enter-off.css): the client's library
+  // page and the store's game pages both read it; Soft has no file and is the default.
+  const enterStyle = () => getComputedStyle(root).getPropertyValue('--gd-enter-style').trim() || 'soft';
   const paint = (src, accent, ink, second) => {
     if (src) {
       const bg = bgStyle();
@@ -220,6 +223,9 @@
   if (/(^|\.)steamcommunity\.com$/.test(location.hostname)) return;
   const webHost = /(^|\.)steampowered\.com$/.test(location.hostname);
   if (webHost) {
+    // Set below, once the store's app-page manager exists; mark() calls it as a page changes
+    // without a reload, before then it is a no-op.
+    let syncWebApp = null;
     // css/webkit.css reaches every web page (Steam-WebKit); its rules wait for this class.
     // A URL patch was tried and missed pages that redirect (/wishlist/ → /wishlist/id/…,
     // /replay/ → /replay/<id>/…). Checkout, help and login pages stay Steam's own.
@@ -333,6 +339,7 @@
       };
       const mark = () => {
         queued = 0; last = performance.now();
+        if (syncWebApp) { try { syncWebApp(); } catch (e) { /* the page stays as it is */ } }
         const kind = (PAGES.find(([, re]) => re.test(location.pathname)) || [''])[0];
         if (kind !== page) {
           if (page) root.classList.remove('gd-p-' + page);
@@ -435,34 +442,79 @@
     // own code sits there: controller input, PayPal's answer at checkout and the overlay's pinned
     // view all reach the page that way. So the theme does not listen.
     const appOfPage = () => (location.pathname.match(/\/app\/(\d+)/) || [])[1] || '';
-    const appid = appOfPage();
-    if (appid) {
-      const url = `https://shared.steamstatic.com/store_item_assets/steam/apps/${appid}/library_hero.jpg`;
-      root.style.setProperty('--gd-art', `url("${url}")`);
-      const flag = () => document.body && document.body.classList.add('gd-art');
-      if (document.body) flag(); else addEventListener('DOMContentLoaded', flag);
-      // the colour of a game's art holds only while the address is still that game's, should the
-      // store ever move on from the page without loading anew
-      let own = null;
-      const wear = () => {
-        if (own && !accentLocked() && appOfPage() === appid) {
-          root.style.setProperty('--gd-accent', own[0]);
-          root.style.setProperty('--gd-accent-ink', own[1]);
-        } else {
-          root.style.removeProperty('--gd-accent');
-          root.style.removeProperty('--gd-accent-ink');
-        }
-      };
+    const isGamePage = () => /^\/app\/\d+/.test(location.pathname);
+    const STORE_ART = 'gd-store-art';
+    const storeArtUrl = id => `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}/library_hero.jpg`;
+    const readStoreArt = () => { try { return sessionStorage.getItem(STORE_ART) || ''; } catch (e) { return ''; } };
+    const writeStoreArt = src => {
+      try { if (src) sessionStorage.setItem(STORE_ART, src); else sessionStorage.removeItem(STORE_ART); }
+      catch (e) { /* storage may be unavailable */ }
+    };
+    let storeApp = null, storeLoad = 0, storeEnterFor = '', storeEnterTurn = false, storeEnterTimer = 0;
+    // A full page load starts with an empty layer; the previous game's picture is kept in
+    // sessionStorage so the new one can still cross over it instead of just fading in.
+    const seedStoreArt = src => {
+      if (!src) return;
+      artShown = src;
+      layer.style.backgroundImage = `url("${src}")`;
+      layer.style.removeProperty('--gd-art-was');
+      layer.classList.remove('gd-turn-a', 'gd-turn-b', 'gd-bg-zoom', 'gd-bg-drift');
+      layer.classList.add('on');
+    };
+    const storeEntrance = id => {
+      if (id === storeEnterFor) return;
+      storeEnterFor = id;
+      if (storeEnterTimer) { clearTimeout(storeEnterTimer); storeEnterTimer = 0; }
+      root.classList.remove('gd-enter-a', 'gd-enter-b');
+      if (!id || !isGamePage() || enterStyle() === 'off' || calm()) return;
+      storeEnterTurn = !storeEnterTurn;
+      root.classList.add(storeEnterTurn ? 'gd-enter-a' : 'gd-enter-b');
+      storeEnterTimer = setTimeout(() => {
+        storeEnterTimer = 0;
+        root.classList.remove('gd-enter-a', 'gd-enter-b');
+      }, 1500);
+    };
+    const applyStoreArt = id => {
+      const token = ++storeLoad;
+      if (!id) {
+        storeApp = '';
+        paint(null);
+        writeStoreArt('');
+        storeEntrance('');
+        return;
+      }
+      const url = storeArtUrl(id);
+      const first = !storeApp;
+      const prev = first ? readStoreArt() : '';
+      storeApp = id;
+      if (first && prev) seedStoreArt(prev);
+      if (!document.body) addEventListener('DOMContentLoaded', mountLayer, { once: true });
+      mountLayer();
+      storeEntrance(id);
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
+        if (token !== storeLoad || appOfPage() !== id) return;
         const picked = accentFrom(img);
-        if (picked) { own = [picked.accent, picked.ink]; wear(); }
+        paint(url, picked ? picked.accent : '', picked ? picked.ink : '');
+        writeStoreArt(url);
+      };
+      img.onerror = () => {
+        if (token !== storeLoad || appOfPage() !== id) return;
+        paint(url, '', '');
+        writeStoreArt(url);
       };
       img.src = url;
-      addEventListener('popstate', wear);
-      try { window.navigation.addEventListener('navigatesuccess', wear); } catch (e) { /* popstate alone */ }
-    }
+    };
+    syncWebApp = () => {
+      const id = appOfPage();
+      if (id !== storeApp) { applyStoreArt(id); return; }
+      if (!id && storeEnterFor) storeEntrance('');
+    };
+    syncWebApp();
+    addEventListener('popstate', syncWebApp);
+    addEventListener('load', syncWebApp);
+    try { window.navigation.addEventListener('navigatesuccess', syncWebApp); } catch (e) { /* popstate alone */ }
     return;
   }
 
@@ -2781,7 +2833,6 @@
   // two class names take turns, so a quick change starts the entrance again; the mark is dropped
   // once the longest entrance (its stagger and its duration) is well over.
   let enterFor = '', enterTurn = false, enterTimer = 0;
-  const enterStyle = () => getComputedStyle(root).getPropertyValue('--gd-enter-style').trim() || 'soft';
   const enterPage = () => {
     const o = shared();
     const page = o && gamePage(o);

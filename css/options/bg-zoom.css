@@ -1,3 +1,4 @@
 /* Background transition: Zoom — js/dusk.js reads --gd-bg-style and puts gd-bg-zoom on the art
-   layer, so the new picture settles from a close, slow zoom while the old one fades. */
+   layer (css/shared.css in the client, css/webkit.css in the store), so the new picture
+   settles from a close, slow zoom while the old one fades. */
 :root { --gd-bg-style: zoom; }

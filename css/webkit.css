@@ -26,6 +26,46 @@
   --gd-r-md: 12px;
 }
 
+/* The art layer and «Background transition» for the store's game pages. shared.css, where the
+   client's layer lives, is switched off on web pages (js/dusk.js), so the store carries its own
+   copy; js/dusk.js toggles the classes and css/shared.css keeps the same moves in the client. */
+@keyframes gd-web-art-out-a { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gd-web-art-out-b { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gd-web-art-zoom-a {
+  from { transform: translate3d(0, 0, 0) scale(1.42) translateZ(0); }
+  to { transform: translate3d(0, 0, 0) scale(1.25) translateZ(0); }
+}
+@keyframes gd-web-art-zoom-b {
+  from { transform: translate3d(0, 0, 0) scale(1.42) translateZ(0); }
+  to { transform: translate3d(0, 0, 0) scale(1.25) translateZ(0); }
+}
+@keyframes gd-web-art-drift-a {
+  from { transform: translate3d(3.5%, -1.8%, 0) scale(1.36) translateZ(0); }
+  to { transform: translate3d(0, 0, 0) scale(1.25) translateZ(0); }
+}
+@keyframes gd-web-art-drift-b {
+  from { transform: translate3d(-3.5%, 1.8%, 0) scale(1.36) translateZ(0); }
+  to { transform: translate3d(0, 0, 0) scale(1.25) translateZ(0); }
+}
+/* «Game page entrance» on the store's game pages; the values are Soft's, and Dynamic overrides
+   them from its option file (skin.json). Keyframes have to stand outside the nested block. */
+@keyframes gd-web-page-in-a {
+  from { opacity: 0; transform: translate3d(0, var(--gd-enter-y, 14px), 0) scale(var(--gd-enter-scale, .985)); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes gd-web-page-in-b {
+  from { opacity: 0; transform: translate3d(0, var(--gd-enter-y, 14px), 0) scale(var(--gd-enter-scale, .985)); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes gd-web-hero-in-a {
+  from { opacity: 0; transform: translate3d(0, var(--gd-enter-y, 14px), 0) scale(var(--gd-enter-hero-scale, 1.035)); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes gd-web-hero-in-b {
+  from { opacity: 0; transform: translate3d(0, var(--gd-enter-y, 14px), 0) scale(var(--gd-enter-hero-scale, 1.035)); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
 /* store.steampowered.com only. js/dusk.js adds the class, but Millennium runs it only once the
    page has been parsed, and until then the store was drawn in Steam's own style (#36). Until the
    script has run (html.gd-seen), the store's own markers stand in for it: the body of a classic
@@ -64,16 +104,83 @@ body::after {
 }
 /* only an app page has art of its own; everywhere else a plain dusk ground */
 body::before { background: var(--gd-night); }
-body.gd-art::before {
-  background: var(--gd-art) center / cover no-repeat, var(--gd-night);
-  filter: blur(60px) saturate(1.5) brightness(.42);
-  transform: scale(1.25);
-}
 body::after {
   z-index: -1;
   background:
     radial-gradient(120% 80% at 50% 0%, rgba(0, 0, 0, .4), transparent 72%),
     linear-gradient(180deg, rgba(0, 0, 0, .4), rgba(0, 0, 0, .14) 40%, rgba(0, 0, 0, .58));
+}
+/* The art layer js/dusk.js mounts on a game's page (the same #gd-art the client has, with its
+   own styles because shared.css is off here). The picture before the new one stays over it in
+   ::after and fades out; Zoom and Drift also settle the new one. */
+body > #gd-art {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: center / cover no-repeat;
+  filter: blur(60px) saturate(1.5) brightness(.42);
+  transform: scale(1.25);
+  opacity: 0;
+  transition: opacity .3s ease-out;
+}
+body > #gd-art.on { opacity: 1; }
+body > #gd-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gd-art-was, none) center / cover no-repeat;
+  opacity: 0;
+}
+body > #gd-art.gd-turn-a::after { animation: gd-web-art-out-a .44s steps(8, end) both; }
+body > #gd-art.gd-turn-b::after { animation: gd-web-art-out-b .44s steps(8, end) both; }
+body > #gd-art.gd-bg-zoom.gd-turn-a { animation: gd-web-art-zoom-a 1s cubic-bezier(.2, .65, .25, 1) both; }
+body > #gd-art.gd-bg-zoom.gd-turn-b { animation: gd-web-art-zoom-b 1s cubic-bezier(.2, .65, .25, 1) both; }
+body > #gd-art.gd-bg-drift.gd-turn-a { animation: gd-web-art-drift-a 1.1s cubic-bezier(.16, .7, .2, 1) both; }
+body > #gd-art.gd-bg-drift.gd-turn-b { animation: gd-web-art-drift-b 1.1s cubic-bezier(.16, .7, .2, 1) both; }
+body > #gd-art.gd-bg-zoom.gd-turn-a::after,
+body > #gd-art.gd-bg-zoom.gd-turn-b::after { animation-duration: .8s; }
+body > #gd-art.gd-bg-drift.gd-turn-a::after,
+body > #gd-art.gd-bg-drift.gd-turn-b::after { animation-duration: .9s; }
+
+/* «Game page entrance» on the store's game pages: js/dusk.js marks a change of game with
+   gd-enter-a/b on html and drops it after the entrance. Only the blocks above the fold move,
+   so the long page below it is not redrawn; nothing is paid while the mark is absent. */
+&:is(.gd-enter-a, .gd-enter-b) { --gd-enter-anim: gd-web-page-in-a; --gd-enter-hero-anim: gd-web-hero-in-a; }
+&.gd-enter-b { --gd-enter-anim: gd-web-page-in-b; --gd-enter-hero-anim: gd-web-hero-in-b; }
+&:is(.gd-enter-a, .gd-enter-b) .page_title_area {
+  --gd-enter-i: 0;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+&:is(.gd-enter-a, .gd-enter-b) .game_media_and_summary_ctn {
+  --gd-enter-i: 1;
+  animation: var(--gd-enter-hero-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+&:is(.gd-enter-a, .gd-enter-b) .queue_and_playtime {
+  --gd-enter-i: 2;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+&:is(.gd-enter-a, .gd-enter-b) #game_area_purchase {
+  --gd-enter-i: 3;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+&:is(.gd-enter-a, .gd-enter-b) .page_content.middle_page > .rightcol {
+  --gd-enter-i: 4;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+@media (prefers-reduced-motion: reduce) {
+  & body > #gd-art,
+  & body > #gd-art::after { animation: none !important; transition: none !important; }
+  &:is(.gd-enter-a, .gd-enter-b) .page_title_area,
+  &:is(.gd-enter-a, .gd-enter-b) .game_media_and_summary_ctn,
+  &:is(.gd-enter-a, .gd-enter-b) .queue_and_playtime,
+  &:is(.gd-enter-a, .gd-enter-b) #game_area_purchase,
+  &:is(.gd-enter-a, .gd-enter-b) .page_content.middle_page > .rightcol { animation: none !important; }
 }
 
 /* ═══════════════ chrome ═══════════════ */
