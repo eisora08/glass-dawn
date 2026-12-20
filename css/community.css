@@ -1,0 +1,36 @@
+/* Base theme for Steam Community windows (profile / games tab).
+   These windows arrive as SSH_INJECTED_<timestamp>-<random>, so the library's
+   ^Steam$ patch never reaches them; webkit.css + shared.css do, which is why
+   they already had the background and accent but not the rest of the look.
+
+   Community's DOM is fully hashed in this build — no class names, no :has().
+   Keep this to surfaces (background, text, links, borders) so a Steam update
+   cannot break it. */
+
+body {
+  background: var(--gd-glass, #0c0d13) !important;
+  color: var(--gd-ink, #fff) !important;
+}
+
+a,
+a:visited {
+  color: var(--gd-accent, #5e90e4) !important;
+}
+
+a:hover,
+button:hover,
+[role="button"]:hover {
+  color: var(--gd-ink, #fff) !important;
+  background: var(--gd-hover, rgba(255, 255, 255, .08)) !important;
+  border-color: var(--gd-line, rgba(255, 255, 255, .12)) !important;
+}
+
+hr,
+[role="separator"] {
+  border-color: var(--gd-line, rgba(255, 255, 255, .12)) !important;
+}
+
+::selection {
+  background: var(--gd-accent, #5e90e4) !important;
+  color: var(--gd-accent-ink, #fff) !important;
+}
