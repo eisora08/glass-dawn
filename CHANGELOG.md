@@ -4,6 +4,9 @@ Versions follow [semantic versioning](https://semver.org). The repository starts
 
 ## Unreleased
 
+**Store**
+- On a game's store page, the *Installed* and *In library* buttons injected by LumaForge take the theme's accent pill again instead of Steam's green button. They sit beside *Add to Cart* in the purchase block, which the theme left entirely to Steam; only the native green link inside the add-to-cart wrapper is skipped now.
+
 **The still**
 - Two new switches under *Look*: *Idle slideshow* and *Idle motion*. With *Home's 12 games*, the still cycles the art and the logos of the *Continue* game and the eleven in *Recently played* — the twelve the home itself shows. Only the background and the logo change: the clock, the date and the name stay as they were when the still came up. *Game in view* keeps the single picture it always had.
 - *Idle motion → Static* holds each picture still instead of drifting it over minutes and easing it in with a zoom. Both settings crossfade between pictures, and the system's "reduce motion" setting still wins.

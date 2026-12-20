@@ -131,9 +131,10 @@ header#global_header { display: none !important; }
 .btnv6_blue_hoverfade span,
 .btn_addtocart span { background: transparent !important; }
 /* The older family (…_steamui): the blue ones already are accent pills but kept a gradient in
-   their span; the green and the grey ones were untouched. Not inside a purchase box: that
-   block stays as it is. */
-.btn_green_steamui:not(.game_purchase_action *) {
+   their span; the green and the grey ones were untouched. Inside an add-to-cart wrapper the
+   pill is .btn_addtocart itself and the green link inside only takes its ink, so skip that
+   link — injected buttons beside it in the purchase action still get the theme. */
+.btn_green_steamui:not(.btn_addtocart *) {
   background: var(--gd-accent) !important;
   border-radius: 999px !important;
   color: var(--gd-accent-ink) !important;
@@ -147,12 +148,12 @@ header#global_header { display: none !important; }
 .btn_grey_steamui:hover { background: rgba(255, 255, 255, .16) !important; }
 .btn_blue_steamui > span,
 .btn_grey_steamui > span,
-.btn_green_steamui:not(.game_purchase_action *) > span {
+.btn_green_steamui:not(.btn_addtocart *) > span {
   background: none !important;
   box-shadow: none !important;
   color: inherit !important;
 }
-.btn_green_steamui:not(.game_purchase_action *):hover,
+.btn_green_steamui:not(.btn_addtocart *):hover,
 .btn_blue_steamui:hover { filter: brightness(1.08); }
 /* In a purchase box the accent pill is the wrapper (.btn_addtocart); the green link inside it
    kept Steam's pale lime text on the accent. Only the ink changes: the box itself stays. */
