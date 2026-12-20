@@ -20,7 +20,10 @@
   --gd-line: rgba(255, 255, 255, .08);
 }
 /* the accent as a surface, as in css/steam.css: two colours with «Accent style → Two-tone» */
-:root { --gd-accent-fill: linear-gradient(135deg, var(--gd-accent, var(--gd-house)), var(--gd-accent-2, var(--gd-accent, var(--gd-house)))); }
+:root {
+  --gd-accent-fill: linear-gradient(135deg, var(--gd-accent, var(--gd-house)), var(--gd-accent-2, var(--gd-accent, var(--gd-house))));
+  --gd-accent-run: linear-gradient(90deg, var(--gd-accent, var(--gd-house)), var(--gd-accent-2, var(--gd-accent, var(--gd-house))));
+}
 
 /* Achievement-icon hover tooltip in the outer library panel (native games too).
    Only the two root nodes are re-skinned: the inner node sets --background from
@@ -410,6 +413,9 @@ body.ModalDialogBody .Field { background: var(--gd-soft) !important; border-radi
 body.DesktopUI .ToggleRail::before,
 body.DesktopUI .SliderTrack::before,
 body.DesktopUI .Pip.ActivePip { background: var(--gd-accent, var(--gd-house)) !important; }
+/* the newer switch component: the rail's ::before is Steam's blue fill; the rail
+   class has no readable name in the remapper table, so its hash stands in. */
+body.DesktopUI .Root > .Ehgs1xAPJUY-::before { background: var(--gd-accent-run) !important; }
 /* The older switch (What's New settings) has no ::before: a second rail lights up over
    the first, and the knob itself turns blue. Only that kind has a .Highlight rail. */
 body.DesktopUI .Toggle > .ToggleRail.Highlight.On { background: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 45%, #26292e) !important; }

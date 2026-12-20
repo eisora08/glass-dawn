@@ -1269,6 +1269,11 @@ body.DesktopUI,
 .AppDetailsMain .ProgressRow .ProgressBar > div { background: rgba(255, 255, 255, .14) !important; }
 .AppDetailsMain .ProgressRow .ProgressBar .Unlocked:not(.NoneUnlocked) { background: var(--gd-accent-run) !important; }
 .AppDetailsMain .ProgressRow .ProgressBar .Unlocked.DLC:not(.NoneUnlocked) { background: var(--gd-accent-2, var(--gd-accent, var(--gd-house))) !important; }
+/* The achievements overlay header (a native game's overlay and the launcher's
+   native-markup modal) builds its bar from the generic Box classes, not
+   ProgressBar. Same track and accent run as the summary bar in the details page. */
+.AchievementsOverlayContainer .SummaryHeading .Height.Background { background: rgba(255, 255, 255, .14) !important; }
+.AchievementsOverlayContainer .SummaryHeading .Unlocked:not(.NoneUnlocked) { background: var(--gd-accent-run) !important; }
 /* Steam frames every section of the right column with a picture (border-image), which draws one
    pixel wide though the border itself is 0. It is square: its corners stood out behind the
    rounded summary. */
