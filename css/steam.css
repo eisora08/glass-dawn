@@ -1297,22 +1297,6 @@ body.DesktopUI,
   color: var(--gd-ink-faint) !important;
   border-radius: 6px;
 }
-/* Achievement-icon hover tooltip. Its --background comes from the ancestor
-   (grey by default), so without this it stays slate even with the theme active.
-   Target Steam's native tooltip class, not an injector id: the class remapper
-   resolves this readable name to the current hashed class on EVERY tooltip,
-   so fixed and injected games both pick it up. No :has(), no hardcoded hash.
-   `!important` beats the inline --background the injector sets on the node. */
-.AchievementTooltip {
-  --background: color-mix(in srgb, var(--gd-glass, #0c0d13) 88%, var(--gd-accent, #5e90e4)) !important;
-  --color-dull-8: color-mix(in srgb, var(--gd-glass, #0c0d13) 88%, var(--gd-accent, #5e90e4)) !important;
-  --color-text-body-title: var(--gd-ink, #fff) !important;
-  --color-text-body-subtitle: var(--gd-ink-soft, rgba(255, 255, 255, .72)) !important;
-  color: var(--gd-ink, #fff) !important;
-  border: 1px solid var(--gd-line, rgba(255, 255, 255, .12)) !important;
-  border-radius: var(--gd-r-md, 8px) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .45) !important;
-}
 /* the review / rating block */
 .AppDetailsMain .ReviewContainer,
 .AppDetailsMain .RatingContainer {

@@ -22,6 +22,37 @@
 /* the accent as a surface, as in css/steam.css: two colours with «Accent style → Two-tone» */
 :root { --gd-accent-fill: linear-gradient(135deg, var(--gd-accent, var(--gd-house)), var(--gd-accent-2, var(--gd-accent, var(--gd-house)))); }
 
+/* Achievement-icon hover tooltip in the outer library panel (native games too).
+   Only the two root nodes are re-skinned: the inner node sets --background from
+   --color-dull-8 INLINE, and the outer HoverPosition/AchievementTooltip wrapper
+   paints its own --background (Steam's grey). Class selectors are rewritten by the
+   remapper, so match the inline `style` attribute instead. Descendants are left
+   ALONE on purpose — Steam's own --color-text-body-* drive the RARE gold label and
+   the animated icon shimmer; forcing them made everything flat white. */
+[style*="--color-dull-8"],
+[style*="z-index: 2147483647"] {
+  --background: color-mix(in srgb, var(--gd-glass, #0c0d13) 65%, var(--gd-accent, #5e90e4)) !important;
+  --color-dull-8: color-mix(in srgb, var(--gd-glass, #0c0d13) 65%, var(--gd-accent, #5e90e4)) !important;
+  --color-dull-9: color-mix(in srgb, var(--gd-glass, #0c0d13) 45%, var(--gd-accent, #5e90e4)) !important;
+  background: color-mix(in srgb, var(--gd-glass, #0c0d13) 65%, var(--gd-accent, #5e90e4)) !important;
+  border: 1px solid var(--gd-line, rgba(255, 255, 255, .12)) !important;
+  border-radius: var(--gd-r-md, 8px) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .45) !important;
+}
+
+/* Steam paints an opaque grey radial sheen as the FIRST child of the card
+   (position:absolute; inset:0; full size). It covers the themed background set
+   above. Recolour that one node with the theme — do NOT nuke all gradients: the
+   RARE gold ring is a conic-gradient further down and the icon shine is a CSS
+   ::after, both of which we want to keep. The footer's own dark gradient is left
+   as Steam made it (it already gives the date/global-% row its contrast). */
+[style*="--color-dull-8"] > div:first-child {
+  background-image: radial-gradient(at 20% 30%,
+    color-mix(in srgb, var(--gd-glass, #0c0d13) 55%, var(--gd-accent, #5e90e4)) 0%,
+    color-mix(in srgb, var(--gd-glass, #0c0d13) 80%, var(--gd-accent, #5e90e4)) 50%,
+    var(--gd-glass, #0c0d13) 100%) !important;
+}
+
 /* The picture behind a window changing (see #gd-art::after below). Keyframes cannot stand inside
    the block that follows, and two names let the fade start again without a forced layout. */
 @keyframes gd-art-out-a { from { opacity: 1; } to { opacity: 0; } }
