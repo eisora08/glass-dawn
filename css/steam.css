@@ -1299,10 +1299,11 @@ body.DesktopUI,
 }
 /* Achievement-icon hover tooltip. Its --background comes from the ancestor
    (grey by default), so without this it stays slate even with the theme active.
-   Match the stable id only: the class remapper rewrites `.AchievementTooltip`
-   to a current Steam hash, while the tooltip carries that literal class.
+   Target Steam's native tooltip class, not an injector id: the class remapper
+   resolves this readable name to the current hashed class on EVERY tooltip,
+   so fixed and injected games both pick it up. No :has(), no hardcoded hash.
    `!important` beats the inline --background the injector sets on the node. */
-#taiga-ach-tip {
+.AchievementTooltip {
   --background: color-mix(in srgb, var(--gd-glass, #0c0d13) 88%, var(--gd-accent, #5e90e4)) !important;
   --color-dull-8: color-mix(in srgb, var(--gd-glass, #0c0d13) 88%, var(--gd-accent, #5e90e4)) !important;
   --color-text-body-title: var(--gd-ink, #fff) !important;
