@@ -158,21 +158,32 @@
     }, FLOW_EVERY);
   };
   let artShown = '';   // the picture on the layer
+  // «Background transition» (css/options/bg-zoom.css, bg-drift.css): Crossfade leaves the layer
+  // without a style class and only fades the old picture; Zoom and Drift also settle the new one
+  const bgStyle = () => getComputedStyle(root).getPropertyValue('--gd-bg-style').trim();
   const paint = (src, accent, ink, second) => {
     if (src) {
+      const bg = bgStyle();
+      layer.classList.toggle('gd-bg-zoom', bg === 'zoom');
+      layer.classList.toggle('gd-bg-drift', bg === 'drift');
+      const changed = artShown !== src;
+      const hadArt = !!artShown && layer.classList.contains('on');
       // The picture before this one stays over it and fades out (css/shared.css, #gd-art::after).
       // The two class names take turns, which starts the fade again without a forced layout.
-      if (artShown && artShown !== src && layer.classList.contains('on') && !calm() && !document.hidden) {
-        layer.style.setProperty('--gd-art-was', `url("${artShown}")`);
+      if (changed && !calm() && !document.hidden && (hadArt || bg === 'zoom' || bg === 'drift')) {
+        if (hadArt) layer.style.setProperty('--gd-art-was', `url("${artShown}")`);
+        else layer.style.removeProperty('--gd-art-was');
         const a = layer.classList.contains('gd-turn-a');
         layer.classList.toggle('gd-turn-a', !a);
         layer.classList.toggle('gd-turn-b', a);
       }
-      if (artShown !== src) layer.style.backgroundImage = `url("${src}")`;
+      if (changed) layer.style.backgroundImage = `url("${src}")`;
       layer.classList.add('on');
       artShown = src;
     } else {
       layer.classList.remove('on');
+      layer.classList.remove('gd-turn-a', 'gd-turn-b', 'gd-bg-zoom', 'gd-bg-drift');
+      layer.style.removeProperty('--gd-art-was');
       artShown = '';
     }
     tint(accent, ink, second);
@@ -2758,6 +2769,30 @@
     if (btn.title !== say) { btn.title = say; btn.setAttribute('aria-label', say); }
   };
 
+  /* ── entering a game page ── */
+  // «Game page entrance» (css/options/enter-dynamic.css, enter-off.css): the blocks of a game's
+  // page ease in when the game in view changes, not on Steam's own re-renders within it. The
+  // two class names take turns, so a quick change starts the entrance again; the mark is dropped
+  // once the longest entrance (its stagger and its duration) is well over.
+  let enterFor = '', enterTurn = false, enterTimer = 0;
+  const enterStyle = () => getComputedStyle(root).getPropertyValue('--gd-enter-style').trim() || 'soft';
+  const enterPage = () => {
+    const o = shared();
+    const page = o && gamePage(o);
+    const id = page ? page.id : '';
+    if (id === enterFor) return;
+    enterFor = id;
+    if (enterTimer) { clearTimeout(enterTimer); enterTimer = 0; }
+    root.classList.remove('gd-enter-a', 'gd-enter-b');
+    if (!id || onWebPage() || enterStyle() === 'off' || calm()) return;
+    enterTurn = !enterTurn;
+    root.classList.add(enterTurn ? 'gd-enter-a' : 'gd-enter-b');
+    enterTimer = setTimeout(() => {
+      enterTimer = 0;
+      root.classList.remove('gd-enter-a', 'gd-enter-b');
+    }, 1500);
+  };
+
   const tick = () => {
     mountLayer();
     fixReclassAnimation();
@@ -2770,6 +2805,7 @@
     rememberHeroesForSignIn().catch(() => { /* the sign-in screen falls back to dusk */ });
     const want = wantedArt();
     if (want !== KEEP) applyArt(want);
+    try { enterPage(); } catch (e) { /* the page stays as it is */ }
     try { buildHome(); } catch (e) { /* the home header is a bonus, never break the client over it */ }
     try { dressFeatured(); } catch (e) { /* Steam's own card stays */ }
     syncPlay();

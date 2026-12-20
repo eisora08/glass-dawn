@@ -1,0 +1,11 @@
+/* Game page entrance: Dynamic — js/dusk.js reads --gd-enter-style to know the page should be
+   marked; these values drive the entrance in css/steam.css. More travel, a zoom on the hero
+   and the blocks, a longer stagger. Soft has no file: its values are the fallbacks there. */
+:root {
+  --gd-enter-style: dynamic;
+  --gd-enter-dur: 520ms;
+  --gd-enter-y: 34px;
+  --gd-enter-scale: .94;
+  --gd-enter-hero-scale: 1.08;
+  --gd-enter-stagger: 65ms;
+}

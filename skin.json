@@ -261,6 +261,54 @@
         }
       }
     },
+    "Game page entrance": {
+      "description": "Opening a game's page: its blocks ease in one after another. Soft fades and lifts them a little; Dynamic moves and zooms them more; Off shows the page at once. Transitions → Instant and reduced motion also turn it off.",
+      "tab": "Look",
+      "default": "Soft",
+      "values": {
+        "Soft": {},
+        "Dynamic": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/enter-dynamic.css"
+          }
+        },
+        "Off": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/enter-off.css"
+          }
+        }
+      }
+    },
+    "Background transition": {
+      "description": "How the art behind the glass changes when another game comes in view. Crossfade fades the old picture over the new one; Zoom settles the new one from a close, slow zoom; Drift settles it from a close, slow slide. Transitions → Instant also turns them off.",
+      "tab": "Look",
+      "default": "Crossfade",
+      "values": {
+        "Crossfade": {},
+        "Zoom": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/bg-zoom.css"
+          }
+        },
+        "Drift": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/bg-drift.css"
+          }
+        }
+      }
+    },
     "Sign-in screen": {
       "description": "The account chooser when Steam starts (Who's playing?): the art of the game you played last, the covers of your own games drifting past, the art of your games one after another, plain dusk or Steam's wall of covers, each with the theme's glass, or Steam's own look. It shows only if Steam asks which account to use.",
       "tab": "Look",

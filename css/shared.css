@@ -60,6 +60,25 @@
    the block that follows, and two names let the fade start again without a forced layout. */
 @keyframes gd-art-out-a { from { opacity: 1; } to { opacity: 0; } }
 @keyframes gd-art-out-b { from { opacity: 1; } to { opacity: 0; } }
+/* «Background transition» Zoom and Drift (css/options/bg-zoom.css, bg-drift.css): the new picture
+   settles from a close, slow zoom or slide, down to the layer's own overscan. Two names each, so
+   the move starts again on every change without a forced layout. */
+@keyframes gd-art-zoom-a {
+  from { transform: translate3d(0, 0, 0) scale(1.42) translateZ(0); }
+  to { transform: translate3d(0, 0, 0) scale(1.25) translateZ(0); }
+}
+@keyframes gd-art-zoom-b {
+  from { transform: translate3d(0, 0, 0) scale(1.42) translateZ(0); }
+  to { transform: translate3d(0, 0, 0) scale(1.25) translateZ(0); }
+}
+@keyframes gd-art-drift-a {
+  from { transform: translate3d(3.5%, -1.8%, 0) scale(1.36) translateZ(0); }
+  to { transform: translate3d(0, 0, 0) scale(1.25) translateZ(0); }
+}
+@keyframes gd-art-drift-b {
+  from { transform: translate3d(-3.5%, 1.8%, 0) scale(1.36) translateZ(0); }
+  to { transform: translate3d(0, 0, 0) scale(1.25) translateZ(0); }
+}
 
 /* Everything below is for the client's own windows. Millennium loads this file into
    web pages too (store, community, profiles), where these generic class names — .friend,
@@ -94,6 +113,21 @@
 }
 #gd-art.gd-turn-a::after { animation: gd-art-out-a .44s steps(8, end) both; }
 #gd-art.gd-turn-b::after { animation: gd-art-out-b .44s steps(8, end) both; }
+/* «Background transition» Zoom and Drift: js/dusk.js puts the option's class on the layer, and
+   the new picture settles while the old one fades over it. */
+#gd-art.gd-bg-zoom.gd-turn-a { animation: gd-art-zoom-a 1s cubic-bezier(.2, .65, .25, 1) both; }
+#gd-art.gd-bg-zoom.gd-turn-b { animation: gd-art-zoom-b 1s cubic-bezier(.2, .65, .25, 1) both; }
+#gd-art.gd-bg-drift.gd-turn-a { animation: gd-art-drift-a 1.1s cubic-bezier(.16, .7, .2, 1) both; }
+#gd-art.gd-bg-drift.gd-turn-b { animation: gd-art-drift-b 1.1s cubic-bezier(.16, .7, .2, 1) both; }
+/* the old picture lingers a little longer for the two moves that settle the new one */
+#gd-art.gd-bg-zoom.gd-turn-a::after,
+#gd-art.gd-bg-zoom.gd-turn-b::after { animation-duration: .8s; }
+#gd-art.gd-bg-drift.gd-turn-a::after,
+#gd-art.gd-bg-drift.gd-turn-b::after { animation-duration: .9s; }
+@media (prefers-reduced-motion: reduce) {
+  & #gd-art,
+  & #gd-art::after { animation: none !important; transition: none !important; }
+}
 /* Menus and toasts are rounded panels inside a square window, and the art layer
    fills that window — so it showed as a lit rectangle behind their corners.
    These windows go without it; the glass alone carries them. */

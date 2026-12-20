@@ -521,6 +521,64 @@ body.DesktopUI,
    pane's own rounded corners doing the clipping */
 .AppDetailsMain .Header { padding: 0 !important; box-sizing: border-box; }
 
+/* «Game page entrance» (css/options/enter-dynamic.css, enter-off.css): js/dusk.js marks a change
+   of game in view with gd-enter-a/b on html (the two names take turns, so a quick change starts
+   the entrance again) and drops the mark once it is over. The blocks ease in with only opacity
+   and transform; the values here are Soft's, and Dynamic overrides them from its option file.
+   Nothing is paid while the mark is absent. */
+@keyframes gd-page-in-a {
+  from { opacity: 0; transform: translate3d(0, var(--gd-enter-y, 14px), 0) scale(var(--gd-enter-scale, .985)); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes gd-page-in-b {
+  from { opacity: 0; transform: translate3d(0, var(--gd-enter-y, 14px), 0) scale(var(--gd-enter-scale, .985)); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes gd-hero-in-a {
+  from { opacity: 0; transform: translate3d(0, var(--gd-enter-y, 14px), 0) scale(var(--gd-enter-hero-scale, 1.035)); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes gd-hero-in-b {
+  from { opacity: 0; transform: translate3d(0, var(--gd-enter-y, 14px), 0) scale(var(--gd-enter-hero-scale, 1.035)); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+html.gd-enter-a { --gd-enter-anim: gd-page-in-a; --gd-enter-hero-anim: gd-hero-in-a; }
+html.gd-enter-b { --gd-enter-anim: gd-page-in-b; --gd-enter-hero-anim: gd-hero-in-b; }
+html:is(.gd-enter-a, .gd-enter-b) .AppDetailsMain .Header {
+  --gd-enter-i: 0;
+  animation: var(--gd-enter-hero-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+html:is(.gd-enter-a, .gd-enter-b) .AppDetailsMain > .PlayBar.Container {
+  --gd-enter-i: 0;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+html:is(.gd-enter-a, .gd-enter-b) .AppDetailsOverviewPanel > .Container > .Container.InPage {
+  --gd-enter-i: 1;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+html:is(.gd-enter-a, .gd-enter-b) .AppDetailsOverviewPanel :is(.AppGameInfoContainer, .LinksSection) {
+  --gd-enter-i: 2;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+html:is(.gd-enter-a, .gd-enter-b) .AppDetailsOverviewPanel .ColumnContainer > :is(.Spotlights, .LeftColumn) {
+  --gd-enter-i: 3;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+html:is(.gd-enter-a, .gd-enter-b) .AppDetailsOverviewPanel .ColumnContainer > .RightColumn {
+  --gd-enter-i: 4;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+@media (prefers-reduced-motion: reduce) {
+  html.gd-enter-a,
+  html.gd-enter-b { --gd-enter-anim: none; --gd-enter-hero-anim: none; }
+}
+
 /* ─── sweep: surfaces the audit found still wearing Steam's palette ─── */
 
 /* the client's own alert strip ("client is up to date", "restart needed") */
