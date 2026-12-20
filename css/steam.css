@@ -1207,6 +1207,12 @@ body.DesktopUI,
   border-radius: var(--gd-r-md) !important;
 }
 
+/* "What's New" shelf is off by default — the home already has your own shelf.
+   No :has(): it forced a style recalculation from <html> on every game switch.
+   The row Steam draws is the div right after our .gd-home block (js/dusk.js puts
+   that one first), so this keeps working when Steam renames its hashed classes. */
+.xOfwJtO8ewM- > .gd-home + div { display: none !important; }
+
 /* Switched on (switch «What's New shelf»), the shelf belongs to the home like the rest
    of it. Steam draws it as a grey-blue slab from edge to edge, with square tiles (#9). */
 .UpdatesContainer { background: none !important; }
