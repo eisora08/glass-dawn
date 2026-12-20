@@ -2,6 +2,12 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## Unreleased
+
+**The still**
+- Two new switches under *Look*: *Idle slideshow* and *Idle motion*. With *Home's 12 games*, the still cycles the art and the logos of the *Continue* game and the eleven in *Recently played* — the twelve the home itself shows. Only the background and the logo change: the clock, the date and the name stay as they were when the still came up. *Game in view* keeps the single picture it always had.
+- *Idle motion → Static* holds each picture still instead of drifting it over minutes and easing it in with a zoom. Both settings crossfade between pictures, and the system's "reduce motion" setting still wins.
+
 ## 2.0.16 — 2026-12-20
 
 **Steam's client of 16 December**

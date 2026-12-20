@@ -1868,6 +1868,23 @@ html.gd-still #gd-still {
   -webkit-mask-image: linear-gradient(180deg, transparent, #000 13%, #000 87%, transparent);
   mask-image: linear-gradient(180deg, transparent, #000 13%, #000 87%, transparent);
 }
+/* Idle slideshow (css/options/still-slides.css). Two faces take turns over the still's own
+   art: each keeps the same blurred fill and sharp band, so a picture change looks exactly
+   like the still itself. Opacity is all that animates here — the compositor handles it. */
+.gd-still-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  will-change: opacity;
+}
+.gd-still-slide.on { opacity: 1; }
+/* the incoming picture eases in a little closer, unless «Idle motion → Static» */
+.gd-still-slide.go .gd-still-art { animation: gd-still-zoom 7s linear forwards; }
+@keyframes gd-still-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
 /* the dusk under the words */
 .gd-still-stage::after {
   content: '';
@@ -1877,7 +1894,8 @@ html.gd-still #gd-still {
     linear-gradient(75deg, rgba(5, 6, 11, .8), rgba(5, 6, 11, .22) 44%, transparent 68%),
     linear-gradient(0deg, rgba(5, 6, 11, .72), transparent 40%);
 }
-html.gd-still .gd-still-stage { animation: gd-still-drift 300s steps(150, end) infinite alternate; }
+/* css/options/still-static.css sets --gd-still-anim: none to hold the stage still */
+html.gd-still .gd-still-stage { animation: var(--gd-still-anim, gd-still-drift 300s steps(150, end) infinite alternate); }
 .gd-still-words {
   position: absolute;
   left: 6vw;
@@ -1921,5 +1939,6 @@ html.gd-still .gd-still-words { animation: gd-still-words 420s steps(84, end) in
 }
 @media (prefers-reduced-motion: reduce) {
   html.gd-still .gd-still-stage,
-  html.gd-still .gd-still-words { animation: none; }
+  html.gd-still .gd-still-words,
+  .gd-still-slide.go .gd-still-art { animation: none; }
 }

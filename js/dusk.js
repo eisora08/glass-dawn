@@ -2552,6 +2552,15 @@
     return v === '' ? 5 : parseFloat(v) || 0;
   };
   let lastMove = Date.now(), lastAt = '', stillLayer = null, stillShown = '';
+  // «Idle slideshow» and «Idle motion»: css/options/still-slides.css and still-static.css
+  const stillSlidesOn = () => getComputedStyle(root).getPropertyValue('--gd-still-slides').trim() === 'on';
+  const stillMotionOn = () => getComputedStyle(root).getPropertyValue('--gd-still-motion').trim() !== 'off';
+  let stillSlides = null, stillSlideSig = '', stillSlideTimer = 0, stillFace = 0, stillSlideIdx = 0;
+  const stopSlides = () => {
+    if (stillSlideTimer) { clearTimeout(stillSlideTimer); stillSlideTimer = 0; }
+    stillSlideIdx = 0;
+    if (stillLayer) for (const f of stillLayer.querySelectorAll('.gd-still-slide')) f.classList.remove('on', 'go');
+  };
   const wake = e => {
     // Chromium sends a pointer move of its own when the page changes under a pointer at rest
     if (e && e.type === 'pointermove') {
@@ -2560,7 +2569,7 @@
       lastAt = at;
     }
     lastMove = Date.now();
-    if (root.classList.contains('gd-still')) root.classList.remove('gd-still');
+    if (root.classList.contains('gd-still')) { root.classList.remove('gd-still'); stopSlides(); }
   };
   for (const type of ['pointermove', 'pointerdown', 'wheel']) addEventListener(type, wake, { capture: true, passive: true });
   addEventListener('focus', wake);
@@ -2589,7 +2598,9 @@
       stillLayer = document.createElement('div');
       stillLayer.id = 'gd-still';
       stillLayer.setAttribute('aria-hidden', 'true');
-      stillLayer.innerHTML = '<div class="gd-still-stage"><div class="gd-still-fill"></div><div class="gd-still-art"></div></div>' +
+      stillLayer.innerHTML = '<div class="gd-still-stage"><div class="gd-still-fill"></div><div class="gd-still-art"></div>' +
+        '<div class="gd-still-slide"><div class="gd-still-fill"></div><div class="gd-still-art"></div></div>' +
+        '<div class="gd-still-slide"><div class="gd-still-fill"></div><div class="gd-still-art"></div></div></div>' +
         '<div class="gd-still-words">' +
         '<img class="gd-still-logo" alt="" hidden><div class="gd-still-name" hidden></div>' +
         '<div class="gd-still-clock gd-num"></div><div class="gd-still-date"></div></div>';
@@ -2598,7 +2609,8 @@
     const key = state.src + '|' + (state.app || '');
     if (key !== stillShown) {
       stillShown = key;
-      for (const e of stillLayer.querySelectorAll('.gd-still-fill, .gd-still-art')) e.style.backgroundImage = `url("${state.src}")`;
+      for (const e of stillLayer.querySelectorAll('.gd-still-stage > .gd-still-fill, .gd-still-stage > .gd-still-art'))
+        e.style.backgroundImage = `url("${state.src}")`;
       const logo = stillLayer.querySelector('.gd-still-logo'), name = stillLayer.querySelector('.gd-still-name');
       logo.hidden = true;
       name.hidden = true;
@@ -2624,6 +2636,77 @@
       stillLayer.querySelector('.gd-still-date').textContent =
         new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
     }
+    // The switch can be changed while the still is up; starting is idempotent.
+    if (stillSlidesOn()) stillStartSlides(shared());
+    else if (stillSlideTimer) stopSlides();
+  };
+
+  // The slideshow takes the home's twelve: the Continue game followed by the eleven in the
+  // Recently played shelf — the very set the home header builds (see homeApps/lastPlayed and
+  // the shelf above). Only the two backgrounds and the logo follow a slide; the clock, date
+  // and name are never written here, so they stay fixed for the whole still.
+  const stillSlideList = o => {
+    if (!o || !o.appStore || !o.appStore.allApps.length) return null;
+    const last = lastPlayed(o);
+    const rest = homeApps(o).filter(a => playable(a) && a.rt_last_time_played && (!last || a.appid !== last.appid))
+      .sort((a, b) => b.rt_last_time_played - a.rt_last_time_played).slice(0, 11);
+    const list = last ? [last, ...rest] : rest;
+    if (!list.length) return null;
+    const sig = list.map(a => `${a.appid}:${a.rt_custom_image_mtime || 0}`).join('|');
+    if (sig === stillSlideSig && stillSlides && stillSlides.length) return stillSlides;
+    stillSlideSig = sig;
+    stillSlides = list.map(a => {
+      const art = artFor(o, a);
+      return { app: a, hero: art.hero.filter(u => /^(https?:|\/assets\/)/.test(u)), logo: art.logo };
+    });
+    // The hashed hero addresses arrive with the details; asking here costs one request per game,
+    // cached in detailsAsked, and the plain addresses already work. The set never churns mid-idle.
+    for (const a of list) detailsReady(o, a);
+    return stillSlides;
+  };
+  const stillStartSlides = o => {
+    if (stillSlideTimer || !stillLayer) return;
+    const list = stillSlideList(o);
+    if (!list || list.length < 2) return;
+    const faces = [...stillLayer.querySelectorAll('.gd-still-slide')];
+    const logo = stillLayer.querySelector('.gd-still-logo');
+    const paint = (face, url) => {
+      for (const e of face.querySelectorAll('.gd-still-fill, .gd-still-art')) e.style.backgroundImage = `url("${url}")`;
+    };
+    paint(faces[0], list[0].hero[0] || state.src);
+    faces[0].classList.add('on');
+    stillFace = 0;
+    stillSlideIdx = 0;
+    chain(logo, list[0].logo, () => {});   // no logo on this game: keep whatever is showing
+    const next = () => {
+      stillSlideTimer = 0;
+      if (!root.classList.contains('gd-still') || !stillSlidesOn()) { stopSlides(); return; }
+      stillSlideIdx = (stillSlideIdx + 1) % list.length;
+      const entry = list[stillSlideIdx];
+      const urls = entry.hero.slice(0, 3);
+      let i = 0;
+      const img = new Image();
+      const attempt = () => {
+        if (i >= urls.length) { stillSlideTimer = setTimeout(next, 3000); return; }  // a missing hero is skipped
+        img.onload = () => {
+          if (!root.classList.contains('gd-still')) { stopSlides(); return; }
+          const face = faces[1 - stillFace];
+          paint(face, img.src);
+          face.classList.remove('go');
+          void face.offsetWidth;             // start the slow zoom again on a reused face
+          if (stillMotionOn()) face.classList.add('go');
+          face.classList.add('on');
+          faces[stillFace].classList.remove('on');
+          stillFace = 1 - stillFace;
+          chain(logo, entry.logo, () => {}); // the name and the clock are never touched here
+          stillSlideTimer = setTimeout(next, 7000);
+        };
+        img.onerror = () => { i++; attempt(); };
+        img.src = urls[i++];
+      };
+      attempt();
+    };
+    stillSlideTimer = setTimeout(next, 7000);
   };
   // Once a second is as often as anything it looks at changes. The tick also runs on every burst
   // of changes in the page, each frame while a list scrolls, and this asked Steam about its
@@ -2635,7 +2718,7 @@
     stillAt = at;
     const on = root.classList.contains('gd-still');
     const minutes = stillMinutes();
-    if (!minutes || !stillFits()) { if (on) root.classList.remove('gd-still'); return; }
+    if (!minutes || !stillFits()) { if (on) { root.classList.remove('gd-still'); stopSlides(); } return; }
     if (on) { stillDress(); return; }
     if (Date.now() - lastMove < minutes * 60000) return;
     stillDress();

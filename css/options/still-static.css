@@ -1,0 +1,7 @@
+/* Idle motion → static — js/dusk.js reads --gd-still-motion and css/steam.css
+   reads --gd-still-anim. The still's stage keeps still between picture changes;
+   the pictures still cross over, there is just no slow drift or zoom. */
+:root {
+  --gd-still-motion: off;
+  --gd-still-anim: none;
+}

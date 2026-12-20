@@ -341,6 +341,38 @@
         }
       }
     },
+    "Idle slideshow": {
+      "description": "What the still shows behind the glass. Home's twelve games cycles the art and the logos of the Continue card and the eleven Recently played games, changing only the background and the logo; the clock, the date and the name stay as they were. Game in view keeps one picture, as before.",
+      "tab": "Look",
+      "default": "Game in view",
+      "values": {
+        "Game in view": {},
+        "Home's 12 games": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/still-slides.css"
+          }
+        }
+      }
+    },
+    "Idle motion": {
+      "description": "How the still's background sits between picture changes. Moving drifts a few dozen pixels over minutes and eases each new picture in with a slow zoom; Static holds each picture still. Both crossfade between pictures.",
+      "tab": "Look",
+      "default": "Moving",
+      "values": {
+        "Moving": {},
+        "Static": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/still-static.css"
+          }
+        }
+      }
+    },
     "Library home": {
       "description": "The theme's header (greeting, stats, Continue) or Steam's shelves only.",
       "tab": "Library",

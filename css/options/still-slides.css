@@ -1,0 +1,6 @@
+/* Idle slideshow → on — js/dusk.js reads --gd-still-slides in the main window.
+   The still cycles the art and logos of the home's twelve games: Continue plus
+   the eleven in the Recently played row (the same set the home header builds).
+   Only the background and the logo change: the clock, the date and the name
+   stay as they were when the still came up. */
+:root { --gd-still-slides: on; }
