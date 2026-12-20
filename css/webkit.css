@@ -32,9 +32,7 @@
    store page (.widestore, though not the sale-style landing pages nor About Steam, which stay
    Steam's) and the frame of the newer ones (#StoreTemplate, the wishlist). Once it has run, the
    script alone decides. :where() adds no specificity. */
-:where(html.gd-store,
-       html:not(.gd-seen):has(> body.widestore:not(.sale_page_background, .promoannounce)),
-       html:not(.gd-seen):has(> body > #StoreTemplate)) {
+:where(html.gd-store) {
 
 /* ═══════════════ the ground ═══════════════ */
 

@@ -1,4 +1,13 @@
-# Glass Dusk
+# Glass Dawn
+
+Fork of [Glass Dusk](https://github.com/Yareli0i/glass-dusk) by Yareli (MIT), with a
+performance fix: the top-level `:has()` rules in `steam.css` and the `:has()` store
+alternatives on the `webkit.css` root selector are removed. When other software
+injects DOM into the game page (e.g. third-party launchers), those selectors forced
+full style recalculation on every layout read and made switching games in the
+library take ~7x longer with heavy forced-layout time. Without them the switch is
+~100 ms instead of ~700 ms; the only trade-off is a possible brief unstyled flash
+on the store before the theme script runs.
 
 A [Millennium](https://steambrew.app) theme for the Steam desktop client. Smoked glass panels sit over the art of the game you have open, and the client takes its accent colour from that art. Open another game and the whole client changes colour with it.
 

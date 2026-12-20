@@ -237,16 +237,6 @@ body.DesktopUI,
   color: var(--gd-ink) !important;
 }
 
-/* Small Mode (View → Small Mode): the game list alone in a window of its own, with Steam's grey
-   ground and the gradient on its collections (#33). Nothing else keeps the search bar straight
-   inside the frame, so that is what tells it from the full window. */
-.ContentFrame > .Container:has(> .Bar) { background: rgba(14, 17, 27, .84) !important; background-image: none !important; }
-.ContentFrame > .Container:has(> .Bar) > .Container:has(> .SearchInput) { background: none !important; }
-.ContentFrame > .Container:has(> .Bar) .ReactVirtualized__Grid__innerScrollContainer .Panel > .Container:is([class*="CollapseIcon"], .CollapseIconParent) {
-  background: none !important;
-  background-image: none !important;
-}
-
 /* ═══════════════ the two panes of glass ═══════════════ */
 
 .LeftListSizableContainer > .Container,
@@ -353,7 +343,6 @@ body.DesktopUI,
    beside the greeting the row drops under it, and wraps there if it must; five or more
    sit a little closer. */
 .gd-stats { display: flex; flex-wrap: wrap; gap: 16px 34px; padding-bottom: 6px; }
-.gd-stats:has(> div:nth-child(5)) { column-gap: 28px; }
 .gd-stats small {
   display: block;
   font-size: 11px;
@@ -811,21 +800,6 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
   color: var(--gd-accent-ink, #fff);
 }
 #gd-pin:focus-visible { outline: 2px solid var(--gd-ink); outline-offset: 2px; }
-
-/* Adjust Logo Position (right click on the art): Steam puts its Done button in the bottom
-   right corner of the art. That corner fades out here, and HLTB for Steam sits on it above
-   everything else, so Done could be neither seen nor pressed. While the logo is being placed,
-   the button goes to the top right corner and stays above plugins. The strip around it lets
-   the pointer through, so the logo can still be dragged up there. The same for the Done of
-   the Custom Logo Position plugin. */
-.Header .TopCapsule .TitleSection:has(.ExitEditModeButton) {
-  top: 0 !important;
-  bottom: auto !important;
-  padding-top: 20px !important;
-  padding-bottom: 0 !important;
-  z-index: 101;
-  pointer-events: none;
-}
 .Header .TopCapsule .TitleSection .ExitEditModeButton { pointer-events: auto; }
 .Header .TopCapsule > .logo-move-done-button {
   top: 20px !important;
@@ -845,12 +819,6 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
   display: flex;
   align-items: center;
 }
-/* A game more than one of the family owns has a second row under the bar ("From your Steam
-   library. Change preferred copy"). It is a `.Row` too, so it took the bar's whole card, height
-   and corners included: two rounded plates one on the other, with a notch at each side where the
-   corners met (from Discord). The two are one card: the bar squares its foot, the row its head,
-   and the row is as tall as its one line. */
-.AppDetailsOverviewPanel .Container.InPage .Row:has(+ div > .SharedLibrary) { border-radius: var(--gd-r-lg) var(--gd-r-lg) 0 0; }
 .AppDetailsOverviewPanel .Container.InPage .Row.SharedLibrary {
   height: auto !important;
   min-height: 0;
@@ -906,23 +874,6 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 }
 .PlayButtonContainer .StreamingSelector svg,
 .PlayButtonContainer .StreamingSelector polygon { fill: var(--gd-play-ink, var(--gd-accent-ink)) !important; }
-/* Stop and Cancel (the ones with the cross) are not the page's call to action:
-   a quiet pill, so a running game does not look like one waiting to be played.
-   The ink of its words and icons goes down as --gd-play-ink, which the rules above read.
-   Rules of its own for them would put `:has()` above bare tags (svg, polygon), and such a rule
-   is paid for by every block the game list adds as it scrolls. */
-.PlayButtonContainer:has(.SVGIcon_X_Line) {
-  background: rgba(255, 255, 255, .14) !important;
-  color: var(--gd-ink) !important;
-  --gd-play-ink: var(--gd-ink);
-}
-/* Only the container is painted. It is translucent, so a second translucent layer on the
-   button inside showed through as a lighter pill with a dark sliver before the arrow. */
-.PlayButtonContainer:has(.SVGIcon_X_Line) .PlayButton {
-  background: transparent !important;
-  color: var(--gd-ink) !important;
-}
-.PlayButtonContainer:has(.SVGIcon_X_Line) .StreamingSelector { background: rgba(0, 0, 0, .22) !important; }
 .AppButtonsContainer .MenuButton { border-radius: 999px !important; }
 .AppButtonsContainer .MenuButton:hover { background: var(--gd-hover) !important; }
 /* "Change preferred copy", under the bar of a game more than one of the family owns: Steam's light blue */
@@ -1045,12 +996,6 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 .ControlSection + div > .PartnerEvent > img:first-child { border-radius: 0 !important; background: none !important; }
 /* the game's art, blurred, under the text: a tint, not a light grey sheet */
 .ControlSection + div > .PartnerEvent .EventBackgroundBlur { opacity: .1 !important; }
-.ControlSection + div > .PartnerEvent > div:has(> div > .EventDetailTitle) { box-shadow: none !important; border-bottom: 1px solid var(--gd-line); }
-/* `:has()` goes on the element styled, never on something above a bare `div`. Written as
-   `… > div:has(> div > .EventDetailTitle) > div` this rule alone took a quarter of the frames from
-   the game list as it scrolled, on pages with no news in them: every block the list added had to
-   be looked into. The block it clears is the one that holds the title. */
-.ControlSection + div > .PartnerEvent > div > div:has(> .EventDetailTitle) { background: none !important; }
 .ControlSection + div > .PartnerEvent .EventType { color: var(--gd-accent, var(--gd-house)) !important; }
 .ControlSection + div > .PartnerEvent .EventDetailTitle { color: var(--gd-ink) !important; font-weight: 600 !important; }
 /* Rate, discuss, share. Each group stood on a plate of its own, and in Ukrainian the first two came
@@ -1106,12 +1051,6 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 }
 .PartnerEvent .WidgetTag:hover { background: rgba(255, 255, 255, .16) !important; color: var(--gd-ink) !important; }
 .PartnerEvent .StoreSalePriceWidgetContainer { background: none !important; }
-.PartnerEvent .StoreSalePriceWidgetContainer > div:not(:last-child):not(:empty):not(:has(*)) {
-  margin-right: 4px;
-  background: var(--gd-accent, var(--gd-house)) !important;
-  border-radius: 6px !important;
-  color: var(--gd-accent-ink) !important;
-}
 .PartnerEvent .StoreSalePriceWidgetContainer.Discounted > div:last-child > div:last-child { color: var(--gd-ink) !important; }
 /* close, previous, next and the game beside the card; the achievements page has the same round
    button for closing, in Steam's slate */
@@ -1190,17 +1129,6 @@ svg#arrowBase { background: var(--gd-field) !important; border-radius: 999px !im
 }
 /* The block with the graph was Steam's navy, square inside the rounded glass (#33) */
 .DownloadsPage .Section.Active { background: none !important; }
-/* A row is dragged by react-beautiful-dnd, which pins it with position: fixed. A backdrop-filter
-   on an ancestor moves the origin of fixed to that ancestor, so the row hung below the cursor by
-   the pane's own offset (#33). On this page the glass goes without its blur: the art under it
-   is blurred already. */
-.MainPanel > .AppDetailsTransitionGroup:has(.DownloadsPage) {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  /* the game list is gone here, and with it the reason for a gap on one side only (#33) */
-  margin-inline: 14px !important;
-  width: calc(100% - 28px) !important;
-}
 /* the row in hand, and the places it can land: Steam's grey and blue */
 .DownloadsPage .SectionItem.Dragging {
   background: #141824 !important;
@@ -1279,12 +1207,6 @@ body.DesktopUI,
   border-radius: var(--gd-r-md) !important;
 }
 
-/* achievement bars: light track, accent fill — never a black slab */
-/* (`[class*=AchievementProgress] > div` lived here — it caught the track, not the fill) */
-
-/* "What's New" shelf is off by default — the home already has your own shelf */
-.AppDetailsMain :is(.Body, .xOfwJtO8ewM-).InnerContainer > div:has(.UpdatesContainer) { display: none !important; }
-
 /* Switched on (switch «What's New shelf»), the shelf belongs to the home like the rest
    of it. Steam draws it as a grey-blue slab from edge to edge, with square tiles (#9). */
 .UpdatesContainer { background: none !important; }
@@ -1325,24 +1247,6 @@ body.DesktopUI,
 }
 .gd-home ~ div > .UpdatesContainer .SettingsButton { margin-top: 0 !important; opacity: .55; }
 .gd-home ~ div > .UpdatesContainer .SettingsButton:hover { opacity: 1; }
-
-/* ═══════════════ fixes round 3 ═══════════════ */
-
-/* The home has no frame — the greeting, the hero and the shelf sit straight on
-   the art, the way the sketch had it. Only the game list keeps its pane. */
-.MainPanel > .AppDetailsTransitionGroup:has(.LibraryHome) {
-  background: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0 !important;
-}
-/* the header is inserted next to .LibraryHome, not inside it — so this sat at 5 px from the edge */
-.AppDetailsTransitionGroup:has(.LibraryHome) .gd-home { padding: 18px 28px 12px; }
 
 /* ─── surfaces Steam paints in its own grey, over our glass ─── */
 
@@ -1464,16 +1368,6 @@ body.DesktopUI,
 .SearchInput input::placeholder,
 .HomeBox input::placeholder { color: var(--gd-ink-faint) !important; }
 .MenuHeader { background: var(--gd-soft) !important; border-radius: var(--gd-r-sm) !important; }
-/* Library Filters, the button next to the game list's search. Steam opens the panel to the
-   right of the button: with the list on the right that is past the edge of the window, and
-   the list's own glass cut off whatever stuck out of it on either side. The panel now opens
-   towards the middle of the window and sits above the main pane while it is open. Its ground
-   is solid: inside the list's glass a blur has nothing behind it to blur, so the game names
-   read straight through. css/options/list-left.css turns the direction back.
-   Open is asked of the button's side (.Extended), not of the panel's own .Visible: Millennium's
-   table has no new class for that one, and the panel opened out of sight, cut off by the list. */
-.LeftListSizableContainer:has(.AdvancedSearchContainer.Extended) { z-index: 30 !important; }
-.LeftListSizableContainer > .Container:has(.AdvancedSearchContainer.Extended) { overflow: visible !important; }
 .AdvancedSearchPane {
   left: auto !important;
   right: 42px !important;
