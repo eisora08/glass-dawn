@@ -156,9 +156,41 @@ header#global_header { display: none !important; }
 .btn_green_steamui:not(.btn_addtocart *):hover,
 .btn_blue_steamui:hover { filter: brightness(1.08); }
 /* In a purchase box the accent pill is the wrapper (.btn_addtocart); the green link inside it
-   kept Steam's pale lime text on the accent. Only the ink changes: the box itself stays. */
+   kept Steam's pale lime text on the accent and a hover wash of its own. Only the ink shows:
+   the link stays clear and the wrapper's pill does the brightening. */
 .btn_addtocart .btn_green_steamui,
 .btn_addtocart .btn_green_steamui > span { color: var(--gd-accent-ink) !important; }
+.btn_addtocart .btn_green_steamui,
+.btn_addtocart .btn_green_steamui:is(:link, :visited, :hover, :active) {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+}
+/* Anchors drawn as pills (wishlist, queue) must not take a page's visited or hover colour:
+   they keep the accent fill and readable ink, and only the brightness above changes. */
+a.btnv6_blue_hoverfade:is(:link, :visited, :hover, :active),
+a.btn_green_white_innerfade:is(:link, :visited, :hover, :active),
+a.btn_blue_steamui:is(:link, :visited, :hover, :active) {
+  background: var(--gd-accent) !important;
+  background-image: none !important;
+  color: var(--gd-accent-ink) !important;
+}
+/* The Steam Deck compatibility banner's "Learn more" is a hashed anchor Steam paints blue.
+   js/dusk.js marks it; here it becomes a small accent pill with the same brightening hover. */
+a[data-gd-deck-more] {
+  background: var(--gd-accent) !important;
+  background-image: none !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  color: var(--gd-accent-ink) !important;
+  transition: filter .12s ease;
+}
+a[data-gd-deck-more]:is(:link, :visited, :hover, :active) {
+  background: var(--gd-accent) !important;
+  background-image: none !important;
+  color: var(--gd-accent-ink) !important;
+}
+a[data-gd-deck-more]:hover { filter: brightness(1.08); }
 .btnv6_lightblue_blue,
 .btn_grey_grey,
 .btn_darkblue_white_innerfade,
@@ -887,13 +919,19 @@ body:has(> #StoreTemplate) { background: transparent !important; }
   border-radius: 999px !important;
   color: var(--gd-ink) !important;
 }
-/* Augmented Steam's buttons over the list (Empty, Export, Stats) */
-#StoreTemplate section button[type=button]:not(.Focusable) {
+/* Augmented Steam's buttons over the list (Empty, Export, Stats). Steam's own React buttons in
+   the age check carry their width inline (--min-width: fit-content); leave those to Steam. */
+#StoreTemplate section button[type=button]:not(.Focusable):not([style*="--min-width"]) {
   background: var(--gd-field) !important;
   border-radius: 999px !important;
   color: var(--gd-ink) !important;
 }
-#StoreTemplate section button[type=button].destructive:not(.Focusable) { background: rgba(191, 90, 90, .3) !important; }
+#StoreTemplate section button[type=button].destructive:not(.Focusable):not([style*="--min-width"]) {
+  background: rgba(191, 90, 90, .3) !important;
+}
+/* The newer React buttons (age check: View Page / Cancel) are CSS-module hashed; Steam already
+   gives them the accent fill, ink and hover, so only round them into the theme's pills. */
+#StoreTemplate section :is(button, a)[style*="--min-width"] { border-radius: 999px !important; }
 
 /* ═══════════════ the cart ═══════════════ */
 

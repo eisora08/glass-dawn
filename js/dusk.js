@@ -367,6 +367,12 @@
           markStrip(strip);
           new MutationObserver(() => markStrip(strip)).observe(strip, { childList: true, subtree: true });
         }
+        // the Steam Deck compatibility banner's "Learn more" pill is a hashed anchor Steam paints
+        // blue; css/webkit.css gives it the accent once marked
+        for (const a of document.querySelectorAll('[role="group"] a[role="button"][href="#"]:not([data-gd-deck-more])')) {
+          const group = a.closest('[role="group"]');
+          if (group && /Steam Deck/i.test(group.textContent || '')) a.setAttribute('data-gd-deck-more', '');
+        }
         // the reviews, watched on their own like the strip: what loads in (more reviews, an open
         // filter) is marked before it is painted
         for (const ctn of document.querySelectorAll('.review_ctn:not([data-gd-rv-watched])')) {

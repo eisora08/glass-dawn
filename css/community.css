@@ -12,14 +12,16 @@ body {
   color: var(--gd-ink, #fff) !important;
 }
 
-a,
-a:visited {
+/* Store windows inside the client arrive as SSH_INJECTED_* too; their buttons and links are
+   drawn in css/webkit.css, so keep these broad link rules off the store. */
+html:not(.gd-store) a,
+html:not(.gd-store) a:visited {
   color: var(--gd-accent, #5e90e4) !important;
 }
 
-a:hover,
-button:hover,
-[role="button"]:hover {
+html:not(.gd-store) a:hover,
+html:not(.gd-store) button:hover,
+html:not(.gd-store) [role="button"]:hover {
   color: var(--gd-ink, #fff) !important;
   background: var(--gd-hover, rgba(255, 255, 255, .08)) !important;
   border-color: var(--gd-line, rgba(255, 255, 255, .12)) !important;
