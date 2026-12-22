@@ -1,7 +1,7 @@
-/* Game page entrance: Dynamic — js/dusk.js reads --gd-enter-style to know the page should be
-   marked; these values drive the entrance in css/steam.css (library) and css/webkit.css
-   (store). More travel, a zoom on the hero and the blocks, a longer stagger. Soft has no
-   file: its values are the fallbacks there. */
+/* Game page entrance: Dynamic — js/dusk.js reads --gd-enter-style to know the page (a game
+   page, the library home or the store front) should be marked; these values drive the
+   entrance in css/steam.css (library) and css/webkit.css (store). More travel, a zoom on the
+   hero and the blocks, a longer stagger. Soft has no file: its values are the fallbacks there. */
 :root {
   --gd-enter-style: dynamic;
   --gd-enter-dur: 520ms;

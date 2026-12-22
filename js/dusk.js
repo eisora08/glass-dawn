@@ -443,6 +443,9 @@
     // view all reach the page that way. So the theme does not listen.
     const appOfPage = () => (location.pathname.match(/\/app\/(\d+)/) || [])[1] || '';
     const isGamePage = () => /^\/app\/\d+/.test(location.pathname);
+    // The store front (classic or React) carries one of these blocks; its entrance uses the
+    // same mark as a game page's, but has no game art or accent of its own.
+    const isStoreFront = () => !!document.querySelector('[data-featuretarget=discounts-and-events], [data-featuretarget=personal-calendar-home], [data-featuretarget=discovery-queue-home], .hero_capsule, .home_seasonal_banner');
     const STORE_ART = 'gd-store-art';
     const storeArtUrl = id => `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}/library_hero.jpg`;
     const readStoreArt = () => { try { return sessionStorage.getItem(STORE_ART) || ''; } catch (e) { return ''; } };
@@ -461,12 +464,13 @@
       layer.classList.remove('gd-turn-a', 'gd-turn-b', 'gd-bg-zoom', 'gd-bg-drift');
       layer.classList.add('on');
     };
-    const storeEntrance = id => {
-      if (id === storeEnterFor) return;
-      storeEnterFor = id;
+    const storeEntrance = key => {
+      if (key === storeEnterFor) return;
+      storeEnterFor = key;
       if (storeEnterTimer) { clearTimeout(storeEnterTimer); storeEnterTimer = 0; }
       root.classList.remove('gd-enter-a', 'gd-enter-b');
-      if (!id || !isGamePage() || enterStyle() === 'off' || calm()) return;
+      const ready = key === 'front' ? isStoreFront() : (key.startsWith('app:') && isGamePage());
+      if (!ready || enterStyle() === 'off' || calm()) return;
       storeEnterTurn = !storeEnterTurn;
       root.classList.add(storeEnterTurn ? 'gd-enter-a' : 'gd-enter-b');
       storeEnterTimer = setTimeout(() => {
@@ -490,7 +494,7 @@
       if (first && prev) seedStoreArt(prev);
       if (!document.body) addEventListener('DOMContentLoaded', mountLayer, { once: true });
       mountLayer();
-      storeEntrance(id);
+      storeEntrance('app:' + id);
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -508,13 +512,26 @@
     };
     syncWebApp = () => {
       const id = appOfPage();
-      if (id !== storeApp) { applyStoreArt(id); return; }
-      if (!id && storeEnterFor) storeEntrance('');
+      if (id !== storeApp) {
+        applyStoreArt(id);
+        if (id) return;
+      }
+      if (!id) storeEntrance(isStoreFront() ? 'front' : '');
     };
     syncWebApp();
     addEventListener('popstate', syncWebApp);
     addEventListener('load', syncWebApp);
     try { window.navigation.addEventListener('navigatesuccess', syncWebApp); } catch (e) { /* popstate alone */ }
+    // Steam's newer pages (React under #StoreTemplate: the age check, the wishlist, ...) hydrate
+    // the whole document and rewrite <html>'s class list, dropping the theme's classes. Put back
+    // the store mark, and any page or entrance mark still in force, whenever that happens.
+    const keepStore = () => {
+      if (root.classList.contains('gd-store')) return;
+      root.classList.add('gd-store');
+      if (page) root.classList.add('gd-p-' + page);
+      if (storeEnterTimer) root.classList.add(storeEnterTurn ? 'gd-enter-a' : 'gd-enter-b');
+    };
+    new MutationObserver(keepStore).observe(root, { attributes: true, attributeFilter: ['class'] });
     return;
   }
 
@@ -2839,12 +2856,17 @@
   const enterPage = () => {
     const o = shared();
     const page = o && gamePage(o);
-    const id = page ? page.id : '';
-    if (id === enterFor) return;
-    enterFor = id;
+    let key = '';
+    if (page) key = 'app:' + page.id;
+    else if (!onWebPage()) {
+      const home = document.querySelector('.LibraryHome');
+      if (home && home.getClientRects().length) key = 'home';
+    }
+    if (key === enterFor) return;
+    enterFor = key;
     if (enterTimer) { clearTimeout(enterTimer); enterTimer = 0; }
     root.classList.remove('gd-enter-a', 'gd-enter-b');
-    if (!id || onWebPage() || enterStyle() === 'off' || calm()) return;
+    if (!key || onWebPage() || enterStyle() === 'off' || calm()) return;
     enterTurn = !enterTurn;
     root.classList.add(enterTurn ? 'gd-enter-a' : 'gd-enter-b');
     enterTimer = setTimeout(() => {

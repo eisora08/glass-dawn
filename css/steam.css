@@ -574,6 +574,18 @@ html:is(.gd-enter-a, .gd-enter-b) .AppDetailsOverviewPanel .ColumnContainer > .R
   animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
   animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
 }
+/* The library home: the theme's header (when shown) leads, and Steam's shelves follow it.
+   The game list on the left stays still. */
+html:is(.gd-enter-a, .gd-enter-b) .gd-home {
+  --gd-enter-i: 0;
+  animation: var(--gd-enter-hero-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+html:is(.gd-enter-a, .gd-enter-b) .LibraryHome {
+  --gd-enter-i: 1;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
 @media (prefers-reduced-motion: reduce) {
   html.gd-enter-a,
   html.gd-enter-b { --gd-enter-anim: none; --gd-enter-hero-anim: none; }

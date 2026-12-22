@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## Unreleased
+
+**Fixes**
+- Store pages under the newer React frame (the age check, the wishlist, ...) rewrite `<html>`'s classes after the script runs, which left `gd-store` off and the age check's *View Page* and *Cancel* in Steam's colours with square corners. The store mark, the current page mark and an active entrance are now put back when that happens.
+
+**Entrance**
+- *Game page entrance* now also plays when coming back to the library home and when entering the store front: the theme's home header and Steam's shelves ease in after it, and the store's top blocks above the fold do the same. The game list stays still, the store takeover backgrounds and long shelves below the fold are not animated, and the same *Soft / Dynamic / Off* setting and reduced-motion rule apply.
+
 ## 2.0.17 — 2026-12-22
 
 **Steam's client of 16 December**

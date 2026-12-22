@@ -66,12 +66,10 @@
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
-/* store.steampowered.com only. js/dusk.js adds the class, but Millennium runs it only once the
-   page has been parsed, and until then the store was drawn in Steam's own style (#36). Until the
-   script has run (html.gd-seen), the store's own markers stand in for it: the body of a classic
-   store page (.widestore, though not the sale-style landing pages nor About Steam, which stay
-   Steam's) and the frame of the newer ones (#StoreTemplate, the wishlist). Once it has run, the
-   script alone decides. :where() adds no specificity. */
+/* store.steampowered.com only. js/dusk.js adds the class once it has run; the pre-script
+   fallback that read the store's own markers went with the :has() rules that stalled the
+   library's game list (dbc83de), so a store page can be briefly drawn in Steam's own style
+   until the script runs. :where() adds no specificity. */
 :where(html.gd-store) {
 
 /* ═══════════════ the ground ═══════════════ */
@@ -143,7 +141,7 @@ body > #gd-art.gd-bg-zoom.gd-turn-b::after { animation-duration: .8s; }
 body > #gd-art.gd-bg-drift.gd-turn-a::after,
 body > #gd-art.gd-bg-drift.gd-turn-b::after { animation-duration: .9s; }
 
-/* «Game page entrance» on the store's game pages: js/dusk.js marks a change of game with
+/* «Game page entrance» on the store: js/dusk.js marks a game page or the store front with
    gd-enter-a/b on html and drops it after the entrance. Only the blocks above the fold move,
    so the long page below it is not redrawn; nothing is paid while the mark is absent. */
 &:is(.gd-enter-a, .gd-enter-b) { --gd-enter-anim: gd-web-page-in-a; --gd-enter-hero-anim: gd-web-hero-in-a; }
@@ -173,6 +171,28 @@ body > #gd-art.gd-bg-drift.gd-turn-b::after { animation-duration: .9s; }
   animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
   animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
 }
+/* The store front: its first blocks above the fold ease in; the takeover backgrounds and the
+   long shelves below stay put. */
+&:is(.gd-enter-a, .gd-enter-b) .home_page_body_ctn > .main_content_ctn > #home_hero_ctn {
+  --gd-enter-i: 0;
+  animation: var(--gd-enter-hero-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+&:is(.gd-enter-a, .gd-enter-b) .home_page_body_ctn > .main_content_ctn > #featured_special_deals {
+  --gd-enter-i: 1;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+&:is(.gd-enter-a, .gd-enter-b) .home_page_body_ctn > .main_content_ctn > .home_seasonal_banners {
+  --gd-enter-i: 2;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
+&:is(.gd-enter-a, .gd-enter-b) .home_page_body_ctn > .main_content_ctn > .home_morefeatured_ctn {
+  --gd-enter-i: 3;
+  animation: var(--gd-enter-anim) var(--gd-enter-dur, 360ms) cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-delay: calc(var(--gd-enter-stagger, 45ms) * var(--gd-enter-i));
+}
 @media (prefers-reduced-motion: reduce) {
   & body > #gd-art,
   & body > #gd-art::after { animation: none !important; transition: none !important; }
@@ -180,7 +200,11 @@ body > #gd-art.gd-bg-drift.gd-turn-b::after { animation-duration: .9s; }
   &:is(.gd-enter-a, .gd-enter-b) .game_media_and_summary_ctn,
   &:is(.gd-enter-a, .gd-enter-b) .queue_and_playtime,
   &:is(.gd-enter-a, .gd-enter-b) #game_area_purchase,
-  &:is(.gd-enter-a, .gd-enter-b) .page_content.middle_page > .rightcol { animation: none !important; }
+  &:is(.gd-enter-a, .gd-enter-b) .page_content.middle_page > .rightcol,
+  &:is(.gd-enter-a, .gd-enter-b) .home_page_body_ctn > .main_content_ctn > #home_hero_ctn,
+  &:is(.gd-enter-a, .gd-enter-b) .home_page_body_ctn > .main_content_ctn > #featured_special_deals,
+  &:is(.gd-enter-a, .gd-enter-b) .home_page_body_ctn > .main_content_ctn > .home_seasonal_banners,
+  &:is(.gd-enter-a, .gd-enter-b) .home_page_body_ctn > .main_content_ctn > .home_morefeatured_ctn { animation: none !important; }
 }
 
 /* ═══════════════ chrome ═══════════════ */

@@ -262,7 +262,7 @@
       }
     },
     "Game page entrance": {
-      "description": "Opening a game's page: its blocks ease in one after another. Soft fades and lifts them a little; Dynamic moves and zooms them more; Off shows the page at once. Works in the library and the store. Transitions → Instant and reduced motion also turn it off.",
+      "description": "Opening a game's page, coming back to the library home or entering the store: its blocks ease in one after another. Soft fades and lifts them a little; Dynamic moves and zooms them more; Off shows the page at once. Works in the library and the store. Transitions → Instant and reduced motion also turn it off.",
       "tab": "Look",
       "default": "Soft",
       "values": {
