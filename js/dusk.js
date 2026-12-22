@@ -1109,6 +1109,9 @@
 
     const mode = getComputedStyle(root).getPropertyValue('--gd-bg-mode').trim();
     if (mode === 'meadow' || mode === 'plain') return null;   // the options take over
+    // «Library home: background → Plain dusk» (css/options/home-bg-plain.css): the home goes
+    // without art and game pages keep theirs (#47)
+    if (getComputedStyle(root).getPropertyValue('--gd-home-bg').trim() === 'plain') return null;
 
     // Only the library home borrows the last game's art.
     if (!document.querySelector('.LeftListSizableContainer')) return null;
@@ -2850,9 +2853,21 @@
     }, 1500);
   };
 
+  // The achievements page of the client of 16 December builds its progress bar from generic
+  // boxes: the `.Unlocked` parts have readable names, but the track above them has none. A
+  // `:has()` rule would reach it and stall the game list (DEVELOPMENT.md), so mark the track
+  // and let the stylesheet name the attribute instead.
+  const markAchievementTracks = () => {
+    for (const seg of document.querySelectorAll('.SummaryHeading .Unlocked')) {
+      const track = seg.parentElement;
+      if (track && !track.hasAttribute('data-gd-track')) track.setAttribute('data-gd-track', '');
+    }
+  };
+
   const tick = () => {
     mountLayer();
     fixReclassAnimation();
+    try { markAchievementTracks(); } catch (e) { /* the bar stays Steam's */ }
     if (signIn()) return;
     try { storeList(); } catch (e) { /* the list beside the store is a bonus */ }
     try { friendsPanel(); } catch (e) { /* the plugin keeps its own place */ }

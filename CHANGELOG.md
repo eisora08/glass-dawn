@@ -2,7 +2,15 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
-## Unreleased
+## 2.0.17 — 2026-12-22
+
+**Steam's client of 16 December**
+- A game's *Activity* feed: each entry is the theme's rounded card again, where it was Steam's grey box (#49). Millennium's table gives the entry another module's class, and the theme names the client's own now.
+- A game's achievements page takes the theme again. The client builds it anew, and Millennium's table has no name for it at all. The sheet is dusk, the "N of M unlocked" bar is in the accent, and the close button is the theme's. The friends bar, the filters, the search field and the hidden-achievements card are rounded and dusk, where they were Steam's slate. The switches light up in the accent. The bar's track is marked by `js/dusk.js` instead of a `:has()` rule, so the library's game switches stay fast.
+- On a game's page, the *Controller* block stands on the same rounded slab as the achievement summary beside it (#49).
+
+**Library**
+- New setting *Library home: background* (Library tab). With *Background → Game art*, the library home can be plain dusk while game pages keep their art (#47).
 
 **Store**
 - On a game's store page, the *Installed* and *In library* buttons injected by LumaForge take the theme's accent pill again instead of Steam's green button. They sit beside *Add to Cart* in the purchase block, which the theme left entirely to Steam; only the native green link inside the add-to-cart wrapper is skipped now.

@@ -447,9 +447,11 @@ body.ModalDialogBody .Field { background: var(--gd-soft) !important; border-radi
 body.DesktopUI .ToggleRail::before,
 body.DesktopUI .SliderTrack::before,
 body.DesktopUI .Pip.ActivePip { background: var(--gd-accent, var(--gd-house)) !important; }
-/* the newer switch component: the rail's ::before is Steam's blue fill; the rail
+/* the newer switch component (What's New settings and the achievements page of the client of
+   16 December): the rail's ::before is Steam's blue fill and the rail itself its ground; the
    class has no readable name in the remapper table, so its hash stands in. */
-body.DesktopUI .Root > .Ehgs1xAPJUY-::before { background: var(--gd-accent-run) !important; }
+body.DesktopUI .Ehgs1xAPJUY- { background: rgba(255, 255, 255, .16) !important; }
+body.DesktopUI .Ehgs1xAPJUY-::before { background: var(--gd-accent-run) !important; }
 /* The older switch (What's New settings) has no ::before: a second rail lights up over
    the first, and the knob itself turns blue. Only that kind has a .Highlight rail. */
 body.DesktopUI .Toggle > .ToggleRail.Highlight.On { background: color-mix(in srgb, var(--gd-accent, var(--gd-house)) 45%, #26292e) !important; }

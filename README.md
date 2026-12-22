@@ -58,6 +58,7 @@ Millennium → Themes → Glass Dusk → ⋯ → Settings. Changes apply after S
 | Idle slideshow | **Game in view** · Home's 12 games | What the still shows behind the glass. *Home's 12 games* cycles the art and the logos of the *Continue* game and the eleven in the *Recently played* row, changing only the background and the logo — the clock, the date and the name stay as they were when the still came up. |
 | Idle motion | **Moving** · Static | How the still's background sits between picture changes. *Moving* drifts a few dozen pixels over minutes and eases each new picture in with a slow zoom. *Static* holds each picture still. Both crossfade between pictures, and the system's "reduce motion" setting still wins. |
 | Library home | **Theme** · Steam | The theme's home header, or Steam's shelves only. |
+| Library home: background | **Last game's art** · Plain dusk | With *Background* on *Game art*: behind the library home, the art of the game you played last, or plain dusk. Game pages keep their own art either way. |
 | Home number: Games, Hours played, On disk | **on** · off | Three numbers in the home header, a switch for each. |
 | Home number: Hours, 2 weeks, Unplayed, Perfect games | on · **off** | Three more, a switch for each. *Perfect games* are the ones with every achievement unlocked. |
 | Home numbers: second line | on · **off** | A small line under each number: games installed, games played, share of the library, average completion, drives. |
